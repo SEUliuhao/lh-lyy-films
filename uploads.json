@@ -1,0 +1,14 @@
+---
+layout: null
+---
+[
+{%- assign first = true -%}
+{%- for file in site.static_files -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if ext == '.mp4' or ext == '.m4v' or ext == '.mov' or ext == '.webm' -%}
+    {%- unless first -%},{%- endunless -%}
+    {"path":{{ file.path | jsonify }},"time":{{ file.modified_time | date: "%s" | jsonify }}}
+    {%- assign first = false -%}
+  {%- endif -%}
+{%- endfor -%}
+]
