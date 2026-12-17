@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Lh和Lyy的影像馆</title><meta property="og:title" content="Lh和Lyy的影像馆"><meta name="theme-color" content="#0b0c0e"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--accent:#ff873e;--line:#ffffff23;--muted:#a3a4aa;--pad:max(6vw,(100vw - 1440px)/2)}
+body{margin:0;background:#0a0b0d;color:#fafafa;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button,.btn{border:1px solid var(--line);background:#ffffff0b;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 19px;min-height:42px;border-radius:10px;font-size:.94rem;font-weight:550;transition:.2s}
+button:hover,.btn:hover{background:#ffffff1b;border-color:#ffffff52}
+.primary{background:var(--accent);color:#151009;border-color:transparent;font-weight:650}
+.primary:hover{background:#ffa05c}button:disabled{opacity:.55;cursor:default}
+header,.row,.bar,.brand,footer{display:flex;align-items:center;gap:12px}
+header,footer,.bar{justify-content:space-between}
+header{height:76px;padding:0 var(--pad);border-bottom:1px solid #ffffff10;background:#0b0c0f}
+.brand{font-size:1.37rem;font-weight:700;letter-spacing:.08em;gap:10px}
+
+.hero{position:relative;background:linear-gradient(0deg,#0a0b0d,transparent 21%),linear-gradient(90deg,#08090c70,transparent 67%),url(sky.webp) center 52% /cover;height:clamp(365px,32vw,640px);padding:0 var(--pad);display:flex;align-items:center}
+.kicker{color:#ff995c;letter-spacing:.26em;font:600 .8rem/1.5 Arial,sans-serif;letter-spacing:.24em}
+h1{font-size:clamp(2.5rem,5.25vw,6rem);letter-spacing:.015em;margin:12px 0 10px;line-height:1.22;font-weight:700}
+.hero p{font-size:1.08rem;color:#cccdd1;margin:0 0 30px;letter-spacing:.04em}
+.hero button{height:46px;padding:0 23px}
+main{margin:34px var(--pad) 72px;min-height:260px}
+h2{font-size:1.38rem;margin:0;letter-spacing:.03em}
+#count{border-radius:7px;padding:2px 10px;color:#c4c5c8;background:#202125;font:500 .89rem/1.5 Arial}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:26px 22px;margin-top:24px}
+#empty{border:1px dashed #33353b;border-radius:16px;text-align:center;background:linear-gradient(115deg,#131417,#101114);padding:38px 18px;display:grid;justify-items:center;gap:6px}
+#empty>svg{width:46px;height:46px;stroke-width:1.15;margin-bottom:8px;color:#92959d}
+#empty strong{font-size:1.14rem;font-weight:580}
+.muted,footer,.meta{font-size:.9rem;color:var(--muted)}
+footer{border-top:1px solid #202126;margin:0 var(--pad);padding:22px 0;font-size:.82rem}
+.card{min-width:0}
+.screen{width:100%;display:block;position:relative;aspect-ratio:16/9;border-radius:13px;background:#17191d;overflow:hidden;padding:0;border:none}
+.screen img{display:block;width:100%;height:100%;object-fit:cover;transition:.3s}
+.screen:hover img{transform:scale(1.035)}
+.screen span,.screen b{position:absolute;bottom:11px;right:11px;padding:2px 7px;background:#070709c9;border-radius:5px;font-size:.8rem;font-weight:500}
+.screen b{top:50%;left:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:#1010109c;border:1px solid #ffffff7a}
+.card .bar{margin:12px 0 0}
+.title{font-size:1.05rem;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.mini{min-height:36px;width:36px;padding:0;flex-shrink:0;border:none}
+dialog{background:#16171a;border:1px solid var(--line);border-radius:18px;padding:26px;width:min(92vw,480px);color:white}
+dialog::backdrop{background:#000c;backdrop-filter:blur(6px)}
+body:has(dialog[open]){overflow:hidden}
+dialog p{color:#bebfc6}
+#viewer{width:min(94vw,1060px);padding:16px}
+#player{width:100%;display:block;background:#000;max-height:68vh;margin:12px 0;border-radius:8px}
+#viewer .row,.wrap{flex-wrap:wrap}
+#viewer h2{overflow-wrap:anywhere;font-size:1.1rem}
+#gallery{scroll-margin-top:24px}
+#viewer .bar{flex-wrap:wrap}
+#viewer h2{min-width:0;max-width:78%}
+#viewer .row{gap:8px}
+#viewer .row>*{padding:0 12px}
+#unsupported{color:#ffbe94}
+select{background:#121316;border:1px solid var(--line);border-radius:9px;padding:11px;color:white;font:inherit}
+select{font-size:.89rem}
+#notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#f5f5f6;color:#111;padding:11px 20px;border-radius:10px;z-index:10;width:max-content;max-width:90vw}
+@media(max-width:650px){
+header{height:64px}.brand{font-size:clamp(.86rem,4.35vw,1.15rem);gap:7px;letter-spacing:0}.brand svg{width:28px}
+button,.btn{font-size:.88rem;padding:0 13px;min-height:39px}
+.hero{background-position:69.5% center;height:390px;align-items:flex-end;padding-bottom:36px;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(10deg,#0a0b0d 5%,#0a0b0d88 39%,transparent 68%),linear-gradient(90deg,#090a0c9c,transparent 75%)}
+.hero p{font-size:.92rem;margin-bottom:22px;letter-spacing:0}
+h1{font-size:clamp(1.6rem,8.6vw,2.65rem)}.kicker{font-size:.7rem}
+main{margin-top:16px;margin-bottom:42px}h2{font-size:1.16rem}
+#viewer .bar{flex-wrap:wrap}#viewer h2{max-width:76%}dialog{padding:20px}
+footer{font-size:.76rem}
+}
+@media(max-width:360px){header .btn{padding:0 8px;white-space:nowrap}.brand{white-space:nowrap}}
+</style></head><body>
+<header><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ff873e"><path d="M2 7a4 4 0 0 1 4-4h23L16 11H2zm0 8h12v18H6a4 4 0 0 1-4-4zm16 0L34 5v22a6 6 0 0 1-6 6H18z"/><path fill="#0b0c0f" d="m22 18 8 5-8 5z"/></svg>Lh和Lyy的影像馆</a>
+<a class="btn" href="#gallery">浏览作品</a></header>
+<section class="hero"><div><div class="kicker">AI FILM COLLECTION</div><h1>Lh和Lyy的影像馆</h1><p>我们的 AI 视频作品集，原画质在线播放。</p>
+<button class="primary" id="share"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6.5-4M9 13.5l6.5 4"/></svg>分享影像馆</button></div></section>
+<main id="gallery"><div class="bar"><div class="row"><h2>全部作品</h2><span id="count">0</span></div>
+<select id="sort" aria-label="作品排序" hidden><option>最新上传</option><option>最早上传</option></select></div>
+<div id="grid"></div>
+<section id="empty"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12 0h4m-4-6h4"/><path fill="currentColor" stroke="none" d="m10 8 6 4-6 4z"/></svg><strong id="state">正在加载作品…</strong><span class="muted" id="hint"></span></section>
+</main><footer><span>© Lh和Lyy的影像馆</span><span>AI 影像作品集</span></footer>
+<dialog id="viewer"><div class="bar"><h2 id="filmTitle"></h2><button class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<video id="player" playsinline controls preload="metadata"></video>
+<p hidden id="unsupported">当前浏览器无法播放此原片，请尝试其他浏览器或下载原片。</p>
+<div class="bar"><div class="meta" id="info"></div><div class="row"><button id="switchMode" hidden>兼容播放</button><a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+const el=id=>document.getElementById(id)
+const base=new URL('./',location.href).href
+const data={"films":[{"id":"qiaozhou","name":"奶油贵妃-乔舟原声版","width":"1440","height":"1080","size":7159785,"duration":"14.000375","ext":"mp4"},{"id":"pro","name":"奶油贵妃-专业版原声无字幕","width":"1664","height":"1248","size":35271727,"duration":"14.041667","ext":"mp4"}]}
+let current,timer,compat=false
+function toast(msg){
+  const n=el('notice')
+  ;(document.querySelector('dialog[open]')||document.body).append(n)
+  n.textContent=msg;n.hidden=false
+  clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,2600)
+}
+async function copy(url){
+  try{await navigator.clipboard.writeText(url);toast('链接已复制，可以直接分享')}
+  catch{prompt('请复制链接',url)}
+}
+el('share').onclick=()=>copy(base)
+el('copy').onclick=()=>copy(base+'?v='+current.id)
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
+function time(s){
+  s=Math.round(s)
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+}
+function size(n){return n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(2)+' MB'}
+function desc(f){return f.width+' × '+f.height+' · '+size(f.size)+' · '+f.ext.toUpperCase()}
+function show(f,play){
+  current=f
+  history.replaceState({},'', '?v='+f.id)
+  el('filmTitle').textContent=f.name
+  document.title=f.name+' · Lh和Lyy的影像馆'
+  el('save').href=f.id+'.mp4'
+  el('save').download=f.name+'.mp4'
+  el('switchMode').hidden=f.id!=='pro'
+  el('viewer').showModal()
+  setVideo(false,play)
+}
+const player=el('player')
+function setVideo(alternate,play){
+  compat=alternate
+  el('switchMode').textContent=compat?'切回原片':'兼容播放'
+  el('info').textContent=compat?'兼容版 · 1664 × 1248 · H.264':'原片 · '+desc(current)
+  el('unsupported').hidden=true
+  player.poster=current.id+'.jpg'
+  player.src=current.id+(compat?'-compat':'')+'.mp4'
+  if(play)player.play().catch(()=>{})
+}
+el('switchMode').onclick=()=>setVideo(!compat,true)
+function playbackError(){
+  if(!player.hasAttribute('src'))return
+  el('unsupported').textContent=current.id==='pro'&&!compat?'原片未能正常播放。请尝试「兼容播放」或下载原片。':'暂时无法播放，请检查网络或下载原片。'
+  el('unsupported').hidden=false
+}
+player.onerror=playbackError
+player.onloadedmetadata=()=>{if(!player.videoWidth)playbackError()}
+el('viewer').onclose=()=>{
+  player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load()
+  history.replaceState({},'',base);document.title='Lh和Lyy的影像馆'
+}
+function render(){
+  const films=[...data.films]
+  if(el('sort').selectedIndex)films.reverse()
+  el('grid').replaceChildren()
+  el('sort').hidden=films.length<2
+  el('empty').hidden=films.length>0
+  el('count').textContent=films.length
+  el('state').textContent='还没有作品'
+  el('hint').textContent='欢迎稍后再来。'
+  for(const f of films){
+    const card=document.createElement('article')
+    card.className='card'
+    card.innerHTML='<button class="screen"><img alt=""><b><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M7 4v16l13-8z"/></svg></b><span></span></button><div class="bar"><strong class="title"></strong><button class="mini" aria-label="复制作品链接"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button></div><div class="meta"></div>'
+    const q=s=>card.querySelector(s)
+    q('.screen').setAttribute('aria-label','播放 '+f.name)
+    q('img').src=f.id+'.jpg'
+    q('span').textContent=time(f.duration)
+    q('.title').textContent=f.name
+    q('.meta').textContent=desc(f)
+    q('.screen').onclick=()=>show(f,true)
+    q('.mini').onclick=()=>copy(base+'?v='+f.id)
+    el('grid').append(card)
+  }
+}
+el('sort').onchange=render
+render()
+const params=new URLSearchParams(location.search)
+if(params.has('v')){
+  const f=data.films.find(f=>f.id===params.get('v'))
+  if(f)show(f,false)
+  else toast('找不到这部作品')
+}
+</script></body></html>
