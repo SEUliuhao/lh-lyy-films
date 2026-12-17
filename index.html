@@ -4,12 +4,11 @@
 <script>
 const gameMode=new URLSearchParams(location.search).get('games')==='1'
 if(gameMode)document.documentElement.classList.add('gaming')
-const deviceTheme=matchMedia('(prefers-color-scheme: light)')
 const themeKey='lh-lyy-films.theme'
 let chosenTheme
 try{chosenTheme=localStorage.getItem(themeKey)}catch{}
 function applyTheme(){
-  const light=chosenTheme==='light'||(chosenTheme!=='dark'&&deviceTheme.matches)
+  const light=chosenTheme==='light'
   document.documentElement.dataset.theme=light?'light':'dark'
   document.querySelector('meta[name="theme-color"]').content=light?'#ffffff':'#0b0c0e'
   const button=document.getElementById('theme')
@@ -19,7 +18,6 @@ function applyTheme(){
   }
 }
 applyTheme()
-deviceTheme.addEventListener?.('change',applyTheme)
 window.addEventListener('storage',event=>{
   if(event.key===themeKey||event.key===null){chosenTheme=event.newValue;applyTheme()}
 })
