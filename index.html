@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Lh和Lyy的影像馆</title><meta property="og:title" content="Lh和Lyy的影像馆"><meta name="theme-color" content="#0b0c0e"><link rel="icon" href="data:,">
+<script>
+const deviceTheme=matchMedia('(prefers-color-scheme: light)')
+const themeKey='lh-lyy-films.theme'
+let chosenTheme
+try{chosenTheme=localStorage.getItem(themeKey)}catch{}
+function applyTheme(){
+  const light=chosenTheme==='light'||(chosenTheme!=='dark'&&deviceTheme.matches)
+  document.documentElement.dataset.theme=light?'light':'dark'
+  document.querySelector('meta[name="theme-color"]').content=light?'#ffffff':'#0b0c0e'
+  const button=document.getElementById('theme')
+  if(button){
+    button.title=light?'切换到深色模式':'切换到浅色模式'
+    button.setAttribute('aria-label',button.title)
+  }
+}
+applyTheme()
+deviceTheme.addEventListener?.('change',applyTheme)
+window.addEventListener('storage',event=>{
+  if(event.key===themeKey||event.key===null){chosenTheme=event.newValue;applyTheme()}
+})
+</script>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--accent:#ff873e;--line:#ffffff23;--muted:#a3a4aa;--pad:max(6vw,(100vw - 1440px)/2)}
@@ -67,9 +88,49 @@ main{margin-top:16px;margin-bottom:42px}h2{font-size:1.16rem}
 footer{font-size:.76rem}
 }
 @media(max-width:360px){header .btn{padding:0 8px;white-space:nowrap}.brand{white-space:nowrap}}
+#theme{width:42px;padding:0;flex:none}
+[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
+:root[data-theme=light]{color-scheme:light;--line:#d9dce2;--muted:#575d67;--paper:#fafafc;--ink:#17191e}
+[data-theme=light] body{background:var(--paper);color:var(--ink)}
+[data-theme=light] header{background:white;border-color:var(--line)}
+[data-theme=light] .brand svg path:last-child{fill:white}
+[data-theme=light] :where(button,.btn):not(.primary,.screen,.mini,#confirmDelete){background:white}
+[data-theme=light] :where(button,.btn):not(.primary,.screen,#confirmDelete):hover{background:#f1f2f5;border-color:#b9bec6}
+[data-theme=light] .hero{background-image:linear-gradient(0deg,var(--paper),transparent 20%),linear-gradient(95deg,var(--paper) 1%,#fafafcf5 24%,#fafafcda 43%,#fafafc00 68%),url(sky.webp)}
+[data-theme=light] .kicker{color:#a84208}
+[data-theme=light] .hero p,[data-theme=light] dialog p{color:#414650}
+[data-theme=light] #count{color:#4b515c;background:#e7e9ef}
+[data-theme=light] #empty{border-color:#c6cad1;background:white}
+[data-theme=light] #empty>svg{color:#777e89}
+[data-theme=light] .screen{color:white}
+[data-theme=light] footer{border-color:var(--line)}
+[data-theme=light] dialog,[data-theme=light] :is(input,select){color:var(--ink);background:white}
+[data-theme=light] dialog::backdrop{background:#12151b80}
+[data-theme=light] #notice{background:#21242b;color:white}
+[data-theme=light] #unsupported{color:#a84208}
+@media(max-width:650px){
+  #theme{width:39px}
+  header,.actions{gap:7px}
+  header .actions>*{white-space:nowrap}
+  [data-theme=light] .hero{background-image:url(sky.webp)}
+  [data-theme=light] .hero:before{background:linear-gradient(5deg,var(--paper) 32%,#fafafce6 39%,#fafafc00 60%),linear-gradient(90deg,#fafafcb8,transparent 75%)}
+}
+@media(max-width:380px){
+  header{padding:0 3vw}
+  .brand{gap:4px}
+  .brand svg{width:24px}
+  .actions #add svg{display:none}
+  .actions :is(#add,.btn){padding:0 9px}
+}
 </style></head><body>
 <header><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ff873e"><path d="M2 7a4 4 0 0 1 4-4h23L16 11H2zm0 8h12v18H6a4 4 0 0 1-4-4zm16 0L34 5v22a6 6 0 0 1-6 6H18z"/><path fill="#0b0c0f" d="m22 18 8 5-8 5z"/></svg>Lh和Lyy的影像馆</a>
-<a class="btn" href="#gallery">浏览作品</a></header>
+<div class="row actions">
+<button id="theme" type="button" aria-label="切换主题">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+<path class="moon" d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/>
+</svg></button>
+<a class="btn" href="#gallery">浏览作品</a></div></header>
 <section class="hero"><div><div class="kicker">AI FILM COLLECTION</div><h1>Lh和Lyy的影像馆</h1><p>我们的 AI 视频作品集，原画质在线播放。</p>
 <button class="primary" id="share"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6.5-4M9 13.5l6.5 4"/></svg>分享影像馆</button></div></section>
 <main id="gallery"><div class="bar"><div class="row"><h2>全部作品</h2><span id="count">0</span></div>
@@ -84,6 +145,12 @@ footer{font-size:.76rem}
 <div id="notice" role="status" hidden></div>
 <script>
 const el=id=>document.getElementById(id)
+applyTheme()
+el('theme').onclick=()=>{
+  chosenTheme=document.documentElement.dataset.theme==='light'?'dark':'light'
+  applyTheme()
+  try{localStorage.setItem(themeKey,chosenTheme)}catch{}
+}
 const base=new URL('./',location.href).href
 const data={"films":[{"id":"subs","name":"奶油贵妃-大王在左-1080p字幕版","width":"1440","height":"1080","size":12220743,"duration":"14.041667","ext":"mp4"},{"id":"qiaozhou","name":"奶油贵妃-乔舟原声版","width":"1440","height":"1080","size":7159785,"duration":"14.000375","ext":"mp4"},{"id":"pro","name":"奶油贵妃-专业版原声无字幕","width":"1664","height":"1248","size":35271727,"duration":"14.041667","ext":"mp4"}]}
 let current,timer,compat=false
