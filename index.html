@@ -173,6 +173,16 @@ header .actions{margin-left:auto}
 #githubUpload,#refreshFilms{width:100%;margin-top:8px}
 .screen video{width:100%;height:100%;object-fit:cover;display:block}
 #loadError{color:var(--muted);font-size:.92rem}
+#unsupported{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px;font-size:.91rem}
+#retryPlay{min-height:34px;padding:0 12px;flex:none}
+#viewer .row{flex-wrap:wrap}
+#player{max-height:60dvh}
+@media(max-width:520px){
+  #viewer .row{width:100%}
+  #viewer .row>*{flex:1;white-space:nowrap;font-size:.84rem;padding:0 7px}
+  #viewer .row:has(#switchMode:not([hidden]))>*{flex-basis:45%}
+  #viewer .meta{font-size:.8rem}
+}
 </style></head><body>
 <header><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ff873e"><path d="M2 7a4 4 0 0 1 4-4h23L16 11H2zm0 8h12v18H6a4 4 0 0 1-4-4zm16 0L34 5v22a6 6 0 0 1-6 6H18z"/><path fill="#0b0c0f" d="m22 18 8 5-8 5z"/></svg>Lh和Lyy的影像馆</a>
 <a id="gameTab" href="?games=1"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 3l-3-3H9l-3 3q-4 2-4-3l1-6q1-5 4-5Z"/><path d="M6 10.5h4M8 8.5v4m7-1h.2m2.6-2h.2"/></svg>LH&amp;LYY的游戏库</a>
@@ -250,8 +260,8 @@ header .actions{margin-left:auto}
 </dialog>
 <dialog id="viewer"><div class="bar"><h2 id="filmTitle"></h2><button class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <video id="player" playsinline controls preload="metadata"></video>
-<p hidden id="unsupported">当前浏览器无法播放此原片，请尝试其他浏览器或下载原片。</p>
-<div class="bar"><div class="meta" id="info"></div><div class="row"><button id="switchMode" hidden>兼容播放</button><a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></div></dialog>
+<div id="unsupported" hidden role="status"><span id="playMessage"></span><button id="retryPlay">重试</button></div>
+<div class="bar"><div class="meta" id="info"></div><div class="row"><button id="smooth" hidden>流畅播放</button><button id="switchMode" hidden>兼容播放</button><a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></div></dialog>
 <div id="notice" role="status" hidden></div>
 <script>
 const el=id=>document.getElementById(id)
@@ -263,7 +273,8 @@ el('theme').onclick=()=>{
 }
 const base=new URL('./',location.href).href
 const data={"films":[{"id":"complete","name":"奶油贵妃-完整版-1080p","width":"1440","height":"1080","size":18209467,"duration":"17.041667","ext":"mp4"},{"id":"playful","name":"奶油贵妃-俏皮对时版-1080p","width":"1440","height":"1080","size":15245291,"duration":"17.041667","ext":"mp4"},{"id":"subs","name":"奶油贵妃-大王在左-1080p字幕版","width":"1440","height":"1080","size":12220743,"duration":"14.041667","ext":"mp4"},{"id":"qiaozhou","name":"奶油贵妃-乔舟原声版","width":"1440","height":"1080","size":7159785,"duration":"14.000375","ext":"mp4"},{"id":"pro","name":"奶油贵妃-专业版原声无字幕","width":"1664","height":"1248","size":35271727,"duration":"14.041667","ext":"mp4"}]}
-let current,timer,compat=false
+for(const film of data.films)film.smooth='smooth/'+film.id+'.mp4'
+let current,timer
 function toast(msg){
   const n=el('notice')
   ;(document.querySelector('dialog[open]')||document.body).append(n)
@@ -283,37 +294,103 @@ function time(s){
 }
 function size(n){return n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(2)+' MB'}
 function desc(f){if(f.url)return f.ext.toUpperCase()+' · 原画质';return f.width+' × '+f.height+' · '+size(f.size)+' · '+f.ext.toUpperCase()}
+const player=el('player')
+let mode='original',revision=0,slowTimer,waitingSince=0,waits=0,noticeShown=false,resumeAt=0
 function show(f,play){
   current=f
-  history.replaceState({},'', '?v='+f.id)
+  history.replaceState({},'', '?v='+encodeURIComponent(f.id))
   el('filmTitle').textContent=f.name
   document.title=f.name+' · Lh和Lyy的影像馆'
   el('save').href=f.url||f.id+'.mp4'
   el('save').download=f.name+'.'+f.ext
-  el('switchMode').hidden=f.id!=='pro'
   el('viewer').showModal()
-  setVideo(false,play)
+  setVideo('original',play,0)
 }
-const player=el('player')
-function setVideo(alternate,play){
-  compat=alternate
-  el('switchMode').textContent=compat?'切回原片':'兼容播放'
-  el('info').textContent=compat?'兼容版 · 1664 × 1248 · H.264':'原片 · '+desc(current)
+function clearWait(){
+  clearTimeout(slowTimer)
+  waitingSince=0
+}
+function advise(message){
+  if(!player.hasAttribute('src'))return
+  clearWait()
+  noticeShown=true
+  el('playMessage').textContent=message
+  el('unsupported').hidden=false
+  el('smooth').classList.toggle('primary',mode!=='smooth')
+}
+function offerHelp(){
+  if(mode!=='smooth'&&current.smooth)advise('加载较慢，试试下方的「流畅播放」。')
+  else advise('视频加载较慢，可以重试或下载原片。')
+}
+function watchDelay(){
+  if(!player.hasAttribute('src')||player.paused||player.ended||waitingSince)return
+  waitingSince=Date.now()
+  slowTimer=setTimeout(()=>{
+    if(!player.paused&&!player.ended&&player.readyState<3)offerHelp()
+    else clearWait()
+  },2400)
+}
+function setVideo(next,play,position){
+  const seq=++revision
+  clearWait()
+  waits=0
+  noticeShown=false
+  resumeAt=position
+  mode=next
   el('unsupported').hidden=true
+  el('smooth').hidden=!current.smooth
+  el('smooth').classList.remove('primary')
+  el('smooth').textContent=mode==='smooth'?'切回原片':'流畅播放'
+  el('switchMode').hidden=current.id!=='pro'
+  el('switchMode').textContent=mode==='compat'?'切回原片':'兼容播放'
+  el('info').textContent=mode==='smooth'?'流畅版 · H.264':mode==='compat'?'兼容版 · 1664 × 1248 · H.264':'原片 · '+desc(current)
   if(current.url)player.removeAttribute('poster')
   else player.poster=current.id+'.jpg'
-  player.src=current.url||current.id+(compat?'-compat':'')+'.mp4'
-  if(play)player.play().catch(()=>{})
+  player.preload=play?'auto':'metadata'
+  player.src=mode==='smooth'?current.smooth:mode==='compat'?'pro-compat.mp4':(current.url||current.id+'.mp4')
+  player.load()
+  if(play){
+    player.play().catch(e=>{
+      if(seq!==revision||e.name==='AbortError')return
+      if(e.name==='NotAllowedError')advise('请轻点视频中的播放按钮。')
+      else playbackError()
+    })
+  }
 }
-el('switchMode').onclick=()=>setVideo(!compat,true)
+function changeVideo(next){
+  const time=player.ended?0:resumeAt||player.currentTime||0
+  setVideo(next,true,time)
+}
+el('smooth').onclick=()=>changeVideo(mode==='smooth'?'original':'smooth')
+el('switchMode').onclick=()=>changeVideo(mode==='compat'?'original':'compat')
+el('retryPlay').onclick=()=>changeVideo(mode)
 function playbackError(){
   if(!player.hasAttribute('src'))return
-  el('unsupported').textContent=current.id==='pro'&&!compat?'原片未能正常播放。请尝试「兼容播放」或下载原片。':'暂时无法播放，请检查网络或下载原片。'
-  el('unsupported').hidden=false
+  if(current.smooth&&mode!=='smooth')advise('当前版本无法播放，请尝试「流畅播放」。')
+  else advise('无法播放，请重试或下载原片。')
 }
+player.onplay=watchDelay
+player.onwaiting=watchDelay
+player.onstalled=watchDelay
+player.onplaying=()=>{
+  if(waitingSince&&Date.now()-waitingSince>350)waits++
+  clearWait()
+  if(waits>=2&&mode!=='smooth'&&current.smooth)offerHelp()
+  else if(!noticeShown||mode==='smooth')el('unsupported').hidden=true
+}
+player.onpause=clearWait
+player.onended=()=>{clearWait();el('unsupported').hidden=true}
 player.onerror=playbackError
-player.onloadedmetadata=()=>{if(!player.videoWidth)playbackError()}
+player.onloadedmetadata=()=>{
+  if(!player.videoWidth){playbackError();return}
+  if(resumeAt>0){
+    player.currentTime=Math.min(resumeAt,Math.max(0,player.duration-.1))
+    resumeAt=0
+  }
+}
 el('viewer').onclose=()=>{
+  revision++
+  clearWait()
   player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load()
   history.replaceState({},'',base);document.title='Lh和Lyy的影像馆'
 }
