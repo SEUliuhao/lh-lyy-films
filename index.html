@@ -2,6 +2,8 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Lh和Lyy的影像馆</title><meta property="og:title" content="Lh和Lyy的影像馆"><meta name="theme-color" content="#0b0c0e"><link rel="icon" href="data:,">
 <script>
+const gameMode=new URLSearchParams(location.search).get('games')==='1'
+if(gameMode)document.documentElement.classList.add('gaming')
 const deviceTheme=matchMedia('(prefers-color-scheme: light)')
 const themeKey='lh-lyy-films.theme'
 let chosenTheme
@@ -122,8 +124,57 @@ footer{font-size:.76rem}
   .actions #add svg{display:none}
   .actions :is(#add,.btn){padding:0 9px}
 }
+#games{margin:0 var(--pad) 72px}
+#gameTab{font-size:.96rem;font-weight:600;gap:8px;display:flex;align-items:center;padding:9px 14px;border-radius:10px;margin-left:16px}
+#gameTab[aria-current],#gameTab:hover,#mine{color:#ffa262;background:#ff873e17}
+[data-theme=light] :is(#gameTab[aria-current],#gameTab:hover,#mine){color:#9b3700;background:#ffeddf}
+header .actions{margin-left:auto}
+.arcade{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;min-height:clamp(280px,26vw,420px);display:flex;align-items:center;padding:44px 5%;margin:32px auto 38px;background:radial-gradient(ellipse at 74% 97%,#6a3928,transparent 55%),linear-gradient(115deg,#16141f,#2f213b)}
+[data-theme=light] .arcade{background:radial-gradient(ellipse at 78% 93%,#ffd9af,transparent 60%),linear-gradient(115deg,#ffefe1,#ffeacb 52%,#eee1ff)}
+.arcade-copy h1{font-size:clamp(2rem,4.2vw,4.5rem)}
+.arcade-copy p{margin:0 0 25px}
+.arcade-copy .row{flex-wrap:wrap;gap:10px}
+.gameArt{width:43%;right:4%;position:absolute;z-index:-1;max-height:98%}
+#gameCount{background:#84849623;border-radius:7px;padding:2px 10px;font-size:.9rem}
+#mine{font-size:.9rem;padding:6px 12px;border-radius:8px}
+#libraryNote{margin:8px 0 20px}
+#noGames{text-align:center;border:1px dashed var(--line);border-radius:16px;padding:48px 16px;background:#83839209}
+#noGames p{margin:6px auto 0}
+#gameForm label{display:block;margin:16px 0 0;font-size:.95rem}
+#gameForm input{display:block;width:100%;margin:7px 0 0;border:1px solid var(--line);background:transparent;color:inherit;padding:12px;font:inherit;border-radius:9px}
+#gameForm button{width:100%}
+#gameError{color:#ffab8a}
+[data-theme=light] #gameError{color:#a8270d}
+#gameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.gameItem{min-width:0;border:1px solid var(--line);border-radius:16px;background:#8484960b;padding:18px}
+.gameItem h3{margin:0;font-size:1.12rem;overflow-wrap:anywhere}
+.gameItem p{margin:6px 0 18px}
+.gameItem .row{gap:8px;flex-wrap:wrap}
+.gameItem .row>*{padding:0 12px}
+.gameItem .discard{color:var(--muted);margin-left:auto;background:none;border:0;padding:0 5px}
+@media(max-width:810px){
+  header{height:auto;padding-block:12px 9px;flex-wrap:wrap;gap:8px}
+  #gameTab{order:3;margin:0;font-size:.89rem;padding:6px 10px;min-height:36px}
+  header:after{content:'';width:100%;height:0;order:2;margin-top:-8px}
+  .arcade{padding:26px 20px;margin:18px auto 26px}
+  .arcade-copy p{max-width:54%;font-size:.92rem}
+  .gameArt{right:0}
+}
+@media(max-width:600px){
+  .arcade{display:flex;flex-direction:column-reverse;align-items:flex-start;padding:15px 17px 23px}
+  .gameArt{position:static;align-self:center;width:76%;height:clamp(124px,37vw,182px)}
+  .arcade-copy{width:100%}
+  .arcade-copy h1{font-size:clamp(1.55rem,7vw,2rem);margin:8px 0}
+  .arcade-copy p{max-width:none;margin-bottom:16px}
+  .arcade-copy .row>*{flex:1;padding:0 6px;white-space:nowrap}
+  .game-heading{flex-wrap:wrap}
+  .gameItem{padding:15px}
+  .gameItem .row>*{font-size:.83rem;padding:0 9px}
+}
+.gaming :is(.hero,main,header .actions>*:not(#theme),footer span:last-child){display:none}
 </style></head><body>
 <header><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ff873e"><path d="M2 7a4 4 0 0 1 4-4h23L16 11H2zm0 8h12v18H6a4 4 0 0 1-4-4zm16 0L34 5v22a6 6 0 0 1-6 6H18z"/><path fill="#0b0c0f" d="m22 18 8 5-8 5z"/></svg>Lh和Lyy的影像馆</a>
+<a id="gameTab" href="?games=1"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 3l-3-3H9l-3 3q-4 2-4-3l1-6q1-5 4-5Z"/><path d="M6 10.5h4M8 8.5v4m7-1h.2m2.6-2h.2"/></svg>LH&amp;LYY的游戏库</a>
 <div class="row actions">
 <button id="theme" type="button" aria-label="切换主题">
 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
@@ -137,7 +188,57 @@ footer{font-size:.76rem}
 <select id="sort" aria-label="作品排序" hidden><option>最新上传</option><option>最早上传</option></select></div>
 <div id="grid"></div>
 <section id="empty"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12 0h4m-4-6h4"/><path fill="currentColor" stroke="none" d="m10 8 6 4-6 4z"/></svg><strong id="state">正在加载作品…</strong><span class="muted" id="hint"></span></section>
-</main><footer><span>© Lh和Lyy的影像馆</span><span>AI 影像作品集</span></footer>
+</main>
+<section id="games" hidden>
+  <div class="arcade">
+    <div class="arcade-copy">
+      <div class="kicker">GAME LIBRARY</div>
+      <h1>LH&amp;LYY的游戏库</h1>
+      <p id="gameIntro">收藏 Combos 游戏，和朋友一起玩。</p>
+      <div class="row">
+        <button class="primary" id="addGame">＋ 添加游戏</button>
+        <button id="shareGames">分享游戏库</button>
+      </div>
+    </div>
+    <svg class="gameArt" aria-hidden="true" viewBox="0 0 520 362" fill="none">
+      <defs>
+        <linearGradient id="shell" x2="0.3" y2="1"><stop stop-color="#ffce78"/><stop offset=".55" stop-color="#ff933d"/><stop offset="1" stop-color="#f86c25"/></linearGradient>
+        <linearGradient id="pad" x2="1" y2="1"><stop stop-color="#373448"/><stop offset="1" stop-color="#201d2b"/></linearGradient>
+      </defs>
+      <g stroke="currentColor" opacity=".2" transform="rotate(-17 260 160)">
+        <ellipse cx="260" cy="160" rx="241" ry="92"/><ellipse cx="260" cy="160" rx="198" ry="130"/>
+      </g>
+      <g transform="rotate(-13 260 160)" stroke="#241f32" stroke-width="6" stroke-linejoin="round">
+        <path fill="#c04a28" d="M104 114Q116 53 178 62H348Q398 62 413 124L443 247C455 312 389 326 361 280L321 224H200L155 281C119 325 64 298 75 241Z"/>
+        <path fill="url(#shell)" d="M104 97Q116 36 178 45H348Q398 45 413 107L443 230C455 295 389 309 361 263L321 207H200L155 264C119 308 64 281 75 224Z"/>
+        <path d="M89 218 118 103Q128 55 178 58H343" stroke="#ffe5a6" stroke-width="7" stroke-linecap="round"/>
+        <rect x="111" y="71" width="295" height="113" rx="56" fill="url(#pad)"/>
+        <path d="M158 92h24v24h24v24h-24v24h-24v-24h-24v-24h24Z" fill="#fff5dd" stroke-width="4"/>
+        <path d="M238 157h12m17 0h12" stroke="#a69eb2" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="333" cy="140" r="18" fill="#ae9bff"/><circle cx="370" cy="112" r="18" fill="#ff8253"/>
+        <path d="M326 136q2-6 9-5m28-23q2-6 9-5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M250 104h18" stroke="#ffb35c" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <g stroke="#fb823f" stroke-width="9"><path d="M45 110h38M64 91v38m378 70h36m-18-18v36"/></g>
+      <circle cx="113" cy="36" r="11" stroke="#a38bf5" stroke-width="7"/><path d="M457 99l27-12 1 31z" stroke="#9b80f0" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="bar game-heading"><div class="row"><h2 id="libraryTitle">全部游戏</h2><span id="gameCount">0</span></div><a hidden id="mine" href="?games=1">我的游戏库</a></div>
+  <p class="muted" id="libraryNote">添加的游戏保存在此浏览器。分享游戏库时，链接会包含当前清单。</p>
+  <div id="gameGrid"></div>
+  <div id="noGames"><strong>还没有游戏</strong><p class="muted">点击「添加游戏」，粘贴 Combos 发布后的分享链接。</p></div>
+</section>
+<dialog id="gameDialog" aria-labelledby="gameFormTitle">
+  <div class="bar"><h2 id="gameFormTitle">添加游戏</h2><button class="mini" data-close aria-label="关闭">✕</button></div>
+  <form id="gameForm">
+    <label>游戏名称<input required maxlength="50" id="gameName" placeholder="输入游戏名称"></label>
+    <label>Combos 分享链接<input required id="gameUrl" type="url" maxlength="1024" placeholder="https://share.combos.game/p/…" autocomplete="off"></label>
+    <p class="muted">在 Combos 发布游戏后复制分享链接。游戏将从新标签页打开。</p>
+    <p id="gameError" role="alert" hidden></p>
+    <button class="primary" type="submit">保存到游戏库</button>
+  </form>
+</dialog>
+<footer><span>© Lh和Lyy的影像馆</span><span>AI 影像作品集</span></footer>
 <dialog id="viewer"><div class="bar"><h2 id="filmTitle"></h2><button class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <video id="player" playsinline controls preload="metadata"></video>
 <p hidden id="unsupported">当前浏览器无法播放此原片，请尝试其他浏览器或下载原片。</p>
@@ -231,11 +332,118 @@ function render(){
   }
 }
 el('sort').onchange=render
+function initLibrary(){
+  const key='lh-lyy-films.games.v1'
+  const shared=location.hash.startsWith('#list=')
+  const domains=['combos.game','combos.fun','combos.converge.ai']
+  function validate(item){
+    if(!item||typeof item.name!=='string'||typeof item.link!=='string')throw Error('游戏信息不完整')
+    const name=item.name.trim(),raw=item.link.trim()
+    if(!name||name.length>50)throw Error('请填写 1 至 50 个字的游戏名称')
+    const fail='请粘贴 Combos 发布后的 HTTPS 分享链接'
+    let url
+    try{url=new URL(raw)}catch{throw Error(fail)}
+    if(!domains.some(host=>url.hostname===host||url.hostname==='share.'+host||url.hostname==='www.'+host)||
+      url.protocol!=='https:'||url.username||url.password||url.port||url.href.length>1024||
+      !/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:p|play|game|games|post|share|canvas|s)\/[a-z0-9_-]+\/?$/i.test(url.pathname))throw Error(fail)
+    if([...url.searchParams.keys()].some(k=>/token|secret|password|auth/i.test(k)))throw Error('请使用不含登录凭据的公开分享链接')
+    return {name,link:url.href}
+  }
+  function parseList(raw){
+    if(raw.length>50000)throw Error('清单过长')
+    const parsed=JSON.parse(raw)
+    if(!Array.isArray(parsed))throw Error('无效清单')
+    return parsed.map(validate)
+  }
+  let games=[],readable=true
+  try{
+    games=parseList(shared?decodeURIComponent(location.hash.slice(6)):localStorage.getItem(key)||'[]')
+  }catch{readable=false}
+  const note=el('libraryNote')
+  el('gameTab').setAttribute('aria-current','page')
+  document.title='LH&LYY的游戏库'
+  el('mine').hidden=!shared
+  el('addGame').hidden=shared
+  if(shared){
+    el('gameIntro').textContent='朋友分享的游戏清单，点击游戏即可前往 Combos。'
+    el('libraryTitle').textContent='分享的游戏'
+    note.textContent='这是分享时的清单，不会覆盖你在此浏览器保存的游戏。'
+  }
+  if(!readable){
+    note.textContent=shared?'这份分享链接不完整，请向分享人索取新链接。':'无法读取本机游戏库，请检查浏览器存储设置。'
+    el('addGame').hidden=true
+  }
+  function save(next){
+    const raw=JSON.stringify(next)
+    if(raw.length>50000)throw Error('游戏库已满，请先移除不需要的游戏')
+    localStorage.setItem(key,raw)
+    games=next
+    renderGames()
+  }
+  function renderGames(){
+    el('gameCount').textContent=games.length
+    el('gameGrid').replaceChildren()
+    el('noGames').hidden=!!games.length||shared||!readable
+    el('shareGames').disabled=!games.length
+    for(const item of games){
+      const card=document.createElement('article')
+      card.className='gameItem'
+      card.innerHTML='<h3></h3><p class="muted"></p><div class="row"><a class="btn primary" target="_blank" rel="noopener noreferrer">开始游戏</a><button>复制链接</button></div>'
+      card.querySelector('h3').textContent=item.name
+      card.querySelector('p').textContent=new URL(item.link).hostname+' · 新标签页打开'
+      card.querySelector('a').href=item.link
+      card.querySelector('button').onclick=()=>copy(item.link)
+      if(!shared){
+        const remove=document.createElement('button')
+        remove.className='discard'
+        remove.textContent='移除'
+        remove.onclick=()=>{
+          if(!confirm('从本机游戏库移除《'+item.name+'》？Combos 原作会保留。'))return
+          try{save(games.filter(g=>g!==item))}catch{toast('移除失败，请检查浏览器存储设置')}
+        }
+        card.querySelector('.row').append(remove)
+      }
+      el('gameGrid').append(card)
+    }
+  }
+  el('addGame').onclick=()=>{
+    el('gameForm').reset()
+    el('gameError').hidden=true
+    el('gameDialog').showModal()
+    el('gameName').focus()
+  }
+  el('gameForm').oninput=()=>{el('gameError').hidden=true}
+  el('gameForm').onsubmit=event=>{
+    event.preventDefault()
+    try{
+      const item=validate({name:el('gameName').value,link:el('gameUrl').value})
+      if(games.some(g=>g.link===item.link))throw Error('这个链接已经在游戏库里了')
+      save([item,...games])
+      el('gameDialog').close()
+      toast('已添加到本机游戏库')
+    }catch(e){
+      el('gameError').textContent=e instanceof DOMException?'保存失败，请允许浏览器使用本机存储。':e.message
+      el('gameError').hidden=false
+    }
+  }
+  el('shareGames').onclick=()=>copy(base+'?games=1#list='+encodeURIComponent(JSON.stringify(games)))
+  if(!shared)window.addEventListener('storage',event=>{
+    if(event.key!==key&&event.key!==null)return
+    try{games=parseList(event.newValue||'[]');renderGames()}catch{}
+  })
+  window.addEventListener('hashchange',()=>location.reload())
+  renderGames()
+}
+if(gameMode){
+  el('games').hidden=false
+  initLibrary()
+}else{
 render()
 const params=new URLSearchParams(location.search)
 if(params.has('v')){
   const f=data.films.find(f=>f.id===params.get('v'))
   if(f)show(f,false)
   else toast('找不到这部作品')
+}
 }
 </script></body></html>
