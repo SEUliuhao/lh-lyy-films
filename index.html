@@ -170,6 +170,19 @@ header .actions{margin-left:auto}
   .gameItem .row>*{font-size:.83rem;padding:0 9px}
 }
 .gaming :is(.hero,main,header .actions>*:not(#theme),footer span:last-child){display:none}
+#pick{display:grid;place-items:center;align-content:center;width:100%;min-height:148px;margin:18px 0;border:1px dashed #828590;overflow-wrap:anywhere}
+#pick svg{color:var(--accent)}
+#pick span{max-width:100%;min-width:0}
+#pick.over{border-color:var(--accent);outline:2px solid var(--accent)}
+#name{display:block;width:100%;padding:12px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:9px;margin-top:7px;font:inherit}
+#upload .row{margin-top:16px}
+#submit{flex:1}
+#problem{color:#ffab92;font-size:.92rem}
+[data-theme=light] :is(#problem,#pick svg){color:#9d3b05}
+#progress{width:100%;accent-color:var(--accent)}
+#cloudWarning{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0;font-size:.9rem;color:var(--muted)}
+#reloadCloud{min-height:34px;font-size:.88rem;padding:0 10px}
+#upload{max-height:90dvh}
 </style></head><body>
 <header><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ff873e"><path d="M2 7a4 4 0 0 1 4-4h23L16 11H2zm0 8h12v18H6a4 4 0 0 1-4-4zm16 0L34 5v22a6 6 0 0 1-6 6H18z"/><path fill="#0b0c0f" d="m22 18 8 5-8 5z"/></svg>Lh和Lyy的影像馆</a>
 <a id="gameTab" href="?games=1"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 3l-3-3H9l-3 3q-4 2-4-3l1-6q1-5 4-5Z"/><path d="M6 10.5h4M8 8.5v4m7-1h.2m2.6-2h.2"/></svg>LH&amp;LYY的游戏库</a>
@@ -179,11 +192,12 @@ header .actions{margin-left:auto}
 <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
 <path class="moon" d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/>
 </svg></button>
-<a class="btn" href="#gallery">浏览作品</a></div></header>
+<button id="add"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>上传作品</button></div></header>
 <section class="hero"><div><div class="kicker">AI FILM COLLECTION</div><h1>Lh和Lyy的影像馆</h1><p>我们的 AI 视频作品集，原画质在线播放。</p>
 <button class="primary" id="share"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6.5-4M9 13.5l6.5 4"/></svg>分享影像馆</button></div></section>
 <main id="gallery"><div class="bar"><div class="row"><h2>全部作品</h2><span id="count">0</span></div>
 <select id="sort" aria-label="作品排序" hidden><option>最新上传</option><option>最早上传</option></select></div>
+<div id="cloudWarning" role="status" hidden>云端作品暂时无法加载，本站原有作品仍可播放。<button id="reloadCloud">重新加载</button></div>
 <div id="grid"></div>
 <section id="empty"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12 0h4m-4-6h4"/><path fill="currentColor" stroke="none" d="m10 8 6 4-6 4z"/></svg><strong id="state">正在加载作品…</strong><span class="muted" id="hint"></span></section>
 </main>
@@ -237,6 +251,21 @@ header .actions{margin-left:auto}
   </form>
 </dialog>
 <footer><span>© Lh和Lyy的影像馆</span><span>AI 影像作品集</span></footer>
+<dialog id="upload" aria-labelledby="uploadTitle">
+  <div class="bar"><h2 id="uploadTitle">上传作品</h2><button class="mini" id="closeUpload" aria-label="关闭">✕</button></div>
+  <input id="file" type="file" accept=".mp4,.webm,.mov,.m4v" hidden>
+  <button id="pick" type="button">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+    <span id="filename">选择视频或拖到这里</span>
+    <span id="details" class="muted">MP4、MOV、WebM、M4V · 最多 50 MB</span>
+  </button>
+  <label for="name">作品名称</label>
+  <input id="name" maxlength="60" placeholder="输入作品名称" autocomplete="off">
+  <p class="muted">发布后，所有访客都可以观看和下载原片。请只上传你有权公开分享的视频。</p>
+  <div id="problem" role="alert" hidden></div>
+  <progress hidden id="progress" max="100" aria-label="上传进度"></progress>
+  <div class="row"><button hidden id="cancelUpload">取消上传</button><button class="primary" disabled id="submit">上传并发布</button></div>
+</dialog>
 <dialog id="viewer"><div class="bar"><h2 id="filmTitle"></h2><button class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <video id="player" playsinline controls preload="metadata"></video>
 <p hidden id="unsupported">当前浏览器无法播放此原片，请尝试其他浏览器或下载原片。</p>
@@ -277,7 +306,7 @@ function show(f,play){
   history.replaceState({},'', '?v='+f.id)
   el('filmTitle').textContent=f.name
   document.title=f.name+' · Lh和Lyy的影像馆'
-  el('save').href=f.id+'.mp4'
+  el('save').href=f.cloud?cloudLink(f.id,'download'):f.id+'.mp4'
   el('save').download=f.name+'.mp4'
   el('switchMode').hidden=f.id!=='pro'
   el('viewer').showModal()
@@ -289,8 +318,8 @@ function setVideo(alternate,play){
   el('switchMode').textContent=compat?'切回原片':'兼容播放'
   el('info').textContent=compat?'兼容版 · 1664 × 1248 · H.264':'原片 · '+desc(current)
   el('unsupported').hidden=true
-  player.poster=current.id+'.jpg'
-  player.src=current.id+(compat?'-compat':'')+'.mp4'
+  player.poster=current.cloud?cloudLink(coverId(current.id)):current.id+'.jpg'
+  player.src=current.cloud?cloudLink(current.id):current.id+(compat?'-compat':'')+'.mp4'
   if(play)player.play().catch(()=>{})
 }
 el('switchMode').onclick=()=>setVideo(!compat,true)
@@ -320,7 +349,8 @@ function render(){
     card.innerHTML='<button class="screen"><img alt=""><b><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M7 4v16l13-8z"/></svg></b><span></span></button><div class="bar"><strong class="title"></strong><button class="mini" aria-label="复制作品链接"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button></div><div class="meta"></div>'
     const q=s=>card.querySelector(s)
     q('.screen').setAttribute('aria-label','播放 '+f.name)
-    q('img').src=f.id+'.jpg'
+    q('img').onerror=()=>{q('img').onerror=null;q('img').src='sky.webp'}
+    q('img').src=f.cloud?cloudLink(coverId(f.id)):f.id+'.jpg'
     q('span').textContent=time(f.duration)
     q('.title').textContent=f.name
     q('.meta').textContent=desc(f)
@@ -330,6 +360,244 @@ function render(){
   }
 }
 el('sort').onchange=render
+// Appwrite project identifiers are public. Only a temporary guest session can write.
+const cloudEndpoint='https://sgp.cloud.appwrite.io/v1'
+const project='6b23db134781c1c7730b'
+const files=cloudEndpoint+'/storage/buckets/films/files'
+const maxBytes=50000000, chunkSize=5*1024*1024
+const bundled=data.films.slice()
+const cloudLink=(id,action='view')=>files+'/'+id+'/'+action+'?project='+project
+const coverId=id=>'p'+id.slice(1)
+const chosenLink=new URLSearchParams(location.search).get('v')
+let guestCookie='',listing=0
+async function request(url,options={},timeout=15000){
+  const stop=new AbortController()
+  const cancel=()=>stop.abort()
+  const timer=setTimeout(cancel,timeout)
+  const signal=options.signal
+  try{
+    if(signal?.aborted)cancel()
+    signal?.addEventListener('abort',cancel,{once:true})
+    const headers={'X-Appwrite-Project':project,...options.headers}
+    if(guestCookie&&options.method)headers['X-Fallback-Cookies']=guestCookie
+    const response=await fetch(url,{...options,headers,credentials:'omit',cache:'no-store',signal:stop.signal})
+    if(!response.ok){
+      const err=Error(response.status===429?'操作太频繁，请稍后再试。':
+        response.status===413?'单个视频不能超过 50 MB。':
+        response.status===403||response.status===402?'暂时无法使用云存储，请检查免费额度或项目状态。':
+        response.status===401?'上传授权已失效，请重试。':'云存储暂时不可用，请稍后再试。')
+      err.status=response.status
+      if(err.status===401)guestCookie=''
+      throw err
+    }
+    const cookie=response.headers.get('X-Fallback-Cookies')
+    if(cookie&&options.method)guestCookie=cookie
+    return response.status===204?null:await response.json()
+  }finally{
+    clearTimeout(timer)
+    signal?.removeEventListener('abort',cancel)
+  }
+}
+async function startGuest(signal){
+  if(guestCookie)return
+  await request(cloudEndpoint+'/account/sessions/anonymous',{method:'POST',headers:{'Content-Type':'application/json','X-SDK-Name':'Web'},body:'{}',signal})
+  if(!guestCookie)throw Error('未能建立匿名上传会话，请重新打开页面。')
+}
+function fileEntry(f){
+  const match=/^v(\d{1,5})-(\d{1,5})-(\d{1,9})-[a-f0-9]{16}$/.exec(f.$id)
+  const ext=/\.(mp4|m4v|mov|webm)$/i.exec(f.name)?.[1]
+  if(!match||!ext||!f.chunksTotal||f.chunksUploaded!==f.chunksTotal||!f.mimeType?.startsWith('video/'))return
+  return {id:f.$id,cloud:true,name:f.name.slice(0,-ext.length-1),ext,width:match[1],height:match[2],duration:Number(match[3])/1000,size:f.sizeOriginal}
+}
+async function listCloud(){
+  const list=new Map()
+  let cursor
+  do{
+    const url=new URL(files)
+    const queries=[{method:'limit',values:[100]},{method:'orderDesc',attribute:'$createdAt'}]
+    if(cursor)queries.push({method:'cursorAfter',values:[cursor]})
+    for(const q of queries)url.searchParams.append('queries[]',JSON.stringify(q))
+    const page=await request(url)
+    for(const item of page.files){
+      const entry=fileEntry(item)
+      if(entry)list.set(entry.id,entry)
+    }
+    const last=page.files.at(-1)?.$id
+    if(page.files.length<100||last===cursor)break
+    cursor=last
+  }while(cursor)
+  return [...list.values()]
+}
+let pendingFilm=chosenLink
+async function refreshCloud(){
+  const run=++listing
+  el('reloadCloud').disabled=true
+  try{
+    const videos=await listCloud()
+    if(run!==listing)return
+    el('cloudWarning').hidden=true
+    data.films=[...videos,...bundled]
+    render()
+    if(pendingFilm&&!document.querySelector('dialog[open]')){
+      const found=videos.find(f=>f.id===pendingFilm)
+      if(found)show(found,false)
+      else toast('未找到这部作品')
+      pendingFilm=null
+    }
+  }catch{
+    if(run===listing)el('cloudWarning').hidden=false
+  }finally{if(run===listing)el('reloadCloud').disabled=false}
+}
+el('reloadCloud').onclick=refreshCloud
+let selection,sequence=0,uploading=false,transfer
+function problem(message=''){
+  el('problem').textContent=message
+  el('problem').hidden=!message
+}
+function resetPick(){
+  sequence++
+  selection=null
+  el('file').value=''
+  el('name').value=''
+  el('filename').textContent='选择视频或拖到这里'
+  el('details').textContent='MP4、MOV、WebM、M4V · 最多 50 MB'
+  el('submit').disabled=true
+  problem()
+}
+function openUpload(){
+  pendingFilm=null
+  el('upload').showModal()
+}
+el('add').onclick=openUpload
+el('pick').onclick=()=>el('file').click()
+el('file').onchange=()=>selectVideo(el('file').files[0])
+el('pick').ondragover=e=>{e.preventDefault();el('pick').classList.add('over')}
+el('pick').ondragleave=()=>el('pick').classList.remove('over')
+el('pick').ondrop=e=>{
+  e.preventDefault()
+  el('pick').classList.remove('over')
+  if(!uploading)selectVideo(e.dataTransfer.files[0])
+}
+function selectVideo(file){
+  if(!file||uploading)return
+  resetPick()
+  const ticket=sequence
+  const ext=file.name.split('.').pop().toLowerCase()
+  el('filename').textContent=file.name
+  el('details').textContent=size(file.size)
+  if(!['mp4','m4v','webm','mov'].includes(ext)||!file.size||file.size>maxBytes){
+    problem('请选择 50 MB 以内的 MP4、MOV、WebM 或 M4V 视频。')
+    return
+  }
+  el('name').value=file.name.slice(0,-ext.length-1).slice(0,60)
+  const v=document.createElement('video'),src=URL.createObjectURL(file)
+  v.preload='auto';v.muted=true;v.playsInline=true
+  let done=false
+  function finish(cover){
+    if(done)return
+    done=true
+    clearTimeout(timer)
+    URL.revokeObjectURL(src)
+    if(ticket!==sequence)return
+    const width=v.videoWidth,height=v.videoHeight,duration=v.duration
+    if(!width||!height||!(duration>0&&duration<999999)){
+      problem('浏览器无法读取视频，建议使用 H.264 编码的 MP4。')
+      return
+    }
+    selection={file,width,height,duration,ext,cover}
+    el('details').textContent=desc({...selection,size:file.size})+' · '+time(duration)
+    el('submit').disabled=false
+  }
+  const timer=setTimeout(()=>finish(null),6500)
+  v.onerror=()=>finish(null)
+  v.onloadeddata=()=>{
+    if(done)return
+    const canvas=document.createElement('canvas')
+    canvas.width=640;canvas.height=360
+    const scale=Math.max(640/v.videoWidth,360/v.videoHeight)
+    const w=v.videoWidth*scale,h=v.videoHeight*scale
+    canvas.getContext('2d').drawImage(v,(640-w)/2,(360-h)/2,w,h)
+    canvas.toBlob(finish,'image/jpeg',.82)
+  }
+  v.src=src
+}
+function cancelUpload(){
+  if(!uploading)el('upload').close()
+  else if(transfer&&!transfer.signal.aborted&&confirm('取消本次上传？'))transfer.abort()
+}
+el('closeUpload').onclick=el('cancelUpload').onclick=cancelUpload
+el('upload').oncancel=e=>{e.preventDefault();cancelUpload()}
+window.addEventListener('beforeunload',e=>{if(uploading){e.preventDefault();e.returnValue=true}})
+async function sendFile(blob,name,id,signal,progress){
+  let result
+  for(let start=0;start<blob.size;start+=chunkSize){
+    const end=Math.min(blob.size,start+chunkSize)
+    const headers={}
+    if(blob.size>chunkSize)headers['Content-Range']='bytes '+start+'-'+(end-1)+'/'+blob.size
+    if(start)headers['X-Appwrite-ID']=id
+    const body=new FormData()
+    body.append('fileId',id)
+    body.append('file',blob.slice(start,end,blob.type),name)
+    result=await request(files,{method:'POST',headers,body,signal},90000)
+    if(result.$id!==id)throw Error('上传结果不匹配，请刷新后重试。')
+    progress?.(end/blob.size)
+  }
+  if(result.sizeOriginal!==blob.size||result.chunksTotal!==result.chunksUploaded)throw Error('文件不完整，请重试。')
+  return result
+}
+async function discardUpload(id){
+  if(!guestCookie)return
+  await request(files+'/'+id,{method:'DELETE'},9000).catch(()=>{})
+}
+el('submit').onclick=async()=>{
+  if(uploading||!selection)return
+  const title=el('name').value.trim()
+  if(!title||/[\\/\u0000-\u001f]/.test(title)){problem('请填写作品名称，名称中不能包含斜杠。');return}
+  const {file,width,height,duration,ext,cover}=selection
+  const id='v'+width+'-'+height+'-'+Math.round(duration*1000)+'-'+crypto.randomUUID().replaceAll('-','').slice(0,16)
+  transfer=new AbortController()
+  const {signal}=transfer
+  uploading=true
+  problem()
+  el('submit').disabled=el('pick').disabled=el('name').disabled=true
+  el('cancelUpload').hidden=el('progress').hidden=false
+  el('progress').value=0
+  el('submit').textContent='连接中…'
+  let coverSent=false,started=false
+  try{
+    await startGuest(signal)
+    if(cover){
+      try{await sendFile(cover,'cover.jpg',coverId(id),signal);coverSent=true}
+      catch(e){if(signal.aborted||e.status===401)throw e}
+    }
+    started=true
+    el('submit').textContent='正在上传…'
+    const uploaded=await sendFile(file,title+'.'+ext,id,signal,fraction=>{
+      el('progress').value=Math.round(fraction*100)
+      el('submit').textContent='正在上传 '+el('progress').value+'%'
+    })
+    const entry=fileEntry(uploaded)
+    if(!entry)throw Error('不支持这个视频编码，请使用 MP4 文件。')
+    listing++
+    el('reloadCloud').disabled=false
+    data.films=[entry,...data.films.filter(f=>f.id!==id)]
+    render()
+    resetPick()
+    el('upload').close()
+    toast('作品已发布，点击链接图标即可分享')
+    refreshCloud()
+  }catch(e){
+    if(started)await discardUpload(id)
+    if(coverSent)await discardUpload(coverId(id))
+    problem(signal.aborted?'已取消上传。':e instanceof TypeError||e instanceof DOMException?'云端连接中断，请检查网络后重试。':e.message)
+  }finally{
+    uploading=false
+    el('name').disabled=el('pick').disabled=false
+    el('progress').hidden=el('cancelUpload').hidden=true
+    el('submit').textContent='上传并发布'
+    el('submit').disabled=!selection
+  }
+}
 function initLibrary(){
   const key='lh-lyy-films.games.v1'
   const shared=location.hash.startsWith('#list=')
@@ -436,12 +704,13 @@ if(gameMode){
   el('games').hidden=false
   initLibrary()
 }else{
-render()
-const params=new URLSearchParams(location.search)
-if(params.has('v')){
-  const f=data.films.find(f=>f.id===params.get('v'))
-  if(f)show(f,false)
-  else toast('找不到这部作品')
-}
+  render()
+  const local=bundled.find(f=>f.id===chosenLink)
+  if(local){pendingFilm=null;show(local,false)}
+  else if(new URLSearchParams(location.search).has('upload')){
+    history.replaceState({},'',base)
+    openUpload()
+  }
+  refreshCloud()
 }
 </script></body></html>
