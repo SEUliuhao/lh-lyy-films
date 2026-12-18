@@ -55,15 +55,6 @@ dialog{background:#16171a;border:1px solid var(--line);border-radius:18px;paddin
 dialog::backdrop{background:#000c;backdrop-filter:blur(6px)}
 body:has(dialog[open]){overflow:hidden}
 dialog p{color:#bebfc6}
-#viewer{width:min(94vw,1060px);padding:16px}
-#player{width:100%;display:block;background:#000;max-height:68vh;margin:12px 0;border-radius:8px}
-#viewer .row,.wrap{flex-wrap:wrap}
-#viewer h2{overflow-wrap:anywhere;font-size:1.1rem}
-#gallery{scroll-margin-top:24px}
-#viewer .bar{flex-wrap:wrap}
-#viewer h2{min-width:0;max-width:78%}
-#viewer .row{gap:8px}
-#viewer .row>*{padding:0 12px}
 #unsupported{color:#ffbe94}
 select{background:#121316;border:1px solid var(--line);border-radius:9px;padding:11px;color:white;font:inherit}
 select{font-size:.89rem}
@@ -73,7 +64,7 @@ header{height:64px}.brand{font-size:clamp(.86rem,4.35vw,1.15rem);gap:7px;letter-
 button,.btn{font-size:.88rem;padding:0 13px;min-height:39px}
 h1{font-size:clamp(1.6rem,8.6vw,2.65rem)}.kicker{font-size:.7rem}
 main{margin-top:16px;margin-bottom:42px}h2{font-size:1.16rem}
-#viewer .bar{flex-wrap:wrap}#viewer h2{max-width:76%}dialog{padding:20px}
+dialog{padding:20px}
 footer{font-size:.76rem}
 }
 @media(max-width:360px){header .btn{padding:0 8px;white-space:nowrap}.brand{white-space:nowrap}}
@@ -178,13 +169,62 @@ header .actions{margin-left:auto}
 #playMessage{flex:1 1 140px}
 #unsupported{flex-wrap:wrap}
 #retryPlay,#openVideo{min-height:34px;padding:0 12px;flex:none}
-#viewer .row{flex-wrap:wrap}
-#player{max-height:60dvh}
-@media(max-width:520px){
-  #viewer .row{width:100%}
-  #viewer .row>*{flex:1;white-space:nowrap;font-size:.84rem;padding:0 7px}
-  #viewer .row:has(#smooth:not([hidden]))>*{flex-basis:42%}
-  #viewer .meta{font-size:.8rem}
+#viewer{width:min(94vw,980px);max-height:94dvh;padding:14px 18px 18px;overscroll-behavior:contain}
+#viewer .filmHead{gap:10px;display:flex;align-items:center}
+#viewer .filmHead>div{min-width:0;flex:1}
+#viewer h2{margin:0;overflow-wrap:anywhere;text-wrap:balance;font-size:1.03rem;line-height:1.4;font-weight:550}
+#viewer #info{font-size:.78rem;margin-top:3px}
+#viewer .mini{height:44px;width:44px}
+#viewer #remove{font-size:.83rem;padding:0 8px;background:transparent;min-height:44px;border:none}
+#viewer #remove:hover{text-decoration:underline}
+#player{width:100%;display:block;background:#000;max-height:60vh;max-height:60dvh;margin:12px 0 0;border-radius:8px}
+#viewer #unsupported{margin:12px 0 0}
+#viewer .transport{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+#viewer .transport button{font-size:.9rem;padding:0 12px;gap:6px;background:transparent;border:none;min-height:44px}
+#viewer .transport button:disabled{opacity:.4}
+#viewer .transport button:enabled:hover{background:#8882}
+#position{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#viewer #autoNext{margin-left:auto;gap:9px}
+#autoNext span{display:block;background:#81818b77;border-radius:20px;width:32px;height:19px;padding:3px}
+#autoNext span:after{content:"";display:block;background:white;border-radius:50%;width:13px;height:13px}
+#autoNext[aria-checked=true] span{background:var(--ink)}
+#autoNext[aria-checked=true] span:after{background:var(--paper);transform:translateX(13px)}
+@media(prefers-reduced-motion:no-preference){#autoNext span:after{transition:transform .18s}}
+#viewer .tools{margin-top:14px;display:flex;align-items:center;gap:10px}
+#viewer .tools>*{min-height:44px;font-size:.88rem;padding:0 15px;white-space:nowrap}
+#viewer .tools .qualityBox{position:relative;padding:0}
+.qualityBox:after{content:"";position:absolute;pointer-events:none;top:17px;right:13px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#viewer #quality{appearance:none;-webkit-appearance:none;font:inherit;height:44px;width:100%;background:transparent;color:inherit;padding:0 32px 0 14px;cursor:pointer}
+#quality option{background:var(--paper);color:var(--ink)}
+#quality:disabled{opacity:.7;cursor:default}
+#viewer #save{margin-left:auto}
+#gallery{scroll-margin-top:24px}
+.wrap{flex-wrap:wrap}
+@media(max-width:560px){
+  #viewer{width:calc(100% - 20px);max-width:none;padding:12px;border-radius:16px}
+  #viewer .filmHead{gap:4px}
+  #viewer h2{font-size:.93rem}
+  #viewer .transport{gap:4px;justify-content:space-between}
+  #viewer .transport button{font-size:.84rem;padding:0 5px;gap:2px}
+  #viewer .tools{gap:7px;margin-top:11px}
+  #viewer .tools>*{flex:1;font-size:.83rem;padding:0 7px}
+  #viewer .tools .qualityBox{flex:1.2;min-width:0}
+  #viewer #quality{padding:0 22px 0 4px;text-align:center;text-align-last:center}
+  .qualityBox:after{right:10px}
+  #viewer #copy svg{display:none}
+  #viewer #autoNext{padding-right:0;gap:6px}
+}
+@media(max-width:360px){
+  #viewer .transport button{padding:0 2px}
+  #viewer .tools>*{font-size:.79rem;padding-inline:3px}
+  #viewer #quality{padding:0 19px 0 3px}
+  .qualityBox:after{right:8px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #viewer{padding-block:6px;max-height:98dvh}
+  #player{max-height:calc(98dvh - 176px);margin-top:4px;min-height:135px}
+  #viewer .transport{padding:3px 0}
+  #viewer .tools{margin-top:6px}
 }
 /* The gallery uses a typographic masthead. The games keep their own palette. */
 :root:not(.gaming){
@@ -247,6 +287,8 @@ html:not(.gaming) #add svg{stroke-width:1.6;width:17px}
 .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;column-gap:8px}
 .card .screen{grid-column:1/-1}
 .card .title{margin:0;font-size:1rem;line-height:1.5;font-weight:500}
+.card .title a{display:block;padding-block:10px}
+.card .title a:hover{text-decoration:underline;text-underline-offset:4px}
 .card .bar{margin:0;gap:1px}
 .card .mini{background:none;color:var(--muted);min-height:44px;width:44px}
 .card .mini:hover{color:var(--ink)}
@@ -416,10 +458,19 @@ html:not(.gaming) #add svg{stroke-width:1.6;width:17px}
   <a class="btn primary" id="githubUpload" href="https://github.com/SEUliuhao/lh-lyy-films/upload/main/uploads" target="_blank" rel="noopener noreferrer">前往 GitHub 上传</a>
   <button id="refreshFilms">刷新作品</button>
 </dialog>
-<dialog id="viewer"><div class="bar"><h2 id="filmTitle"></h2><button class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<dialog id="viewer" aria-labelledby="filmTitle">
+<div class="filmHead"><div><h2 id="filmTitle" aria-live="polite"></h2><div id="info" class="meta"></div></div>
+<button id="remove">删除</button><button autofocus class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <video id="player" playsinline controls preload="metadata"></video>
 <div id="unsupported" hidden role="status"><span id="playMessage"></span><a class="btn" id="openVideo" target="_blank" rel="noopener">直接播放</a><button id="retryPlay">重试</button></div>
-<div class="bar"><div class="meta" id="info"></div><div class="row"><button id="smooth" hidden>流畅播放</button><button id="switchMode" hidden>兼容播放</button><button id="remove">删除</button><a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></div></dialog>
+<div class="transport" role="group" aria-label="切换作品">
+  <button id="prevFilm" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg>上一条</button>
+  <span id="position" aria-live="polite"></span>
+  <button id="nextFilm" aria-keyshortcuts="ArrowRight">下一条<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button id="autoNext" role="switch" aria-checked="false">连播<span aria-hidden="true"></span></button>
+</div>
+<div class="tools"><label class="qualityBox"><select id="quality" aria-label="播放画质"></select></label>
+<a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></dialog>
 <dialog id="deletePrompt" aria-labelledby="deleteHeading" aria-describedby="deleteWarning">
   <h2 id="deleteHeading">确认删除这部作品？</h2>
   <p id="deleteWarning">《<strong id="deleteTitle"></strong>》将从所有人的影像馆中移除，原片和播放副本也会删除。请先保存需要的原片。</p>
@@ -510,15 +561,83 @@ function useLite(){
   changeVideo('lite')
   return true
 }
+const viewer=el('viewer')
+function orderedFilms(){
+  return el('sort').selectedIndex?[...data.films].reverse():data.films
+}
+function updateTransport(){
+  const items=orderedFilms(),i=items.findIndex(f=>f.id===current.id)
+  el('position').textContent=(i+1)+' / '+items.length
+  el('prevFilm').disabled=i<1
+  el('nextFilm').disabled=i<0||i===items.length-1
+  viewer.querySelector('.transport').hidden=items.length<2
+}
+function stepFilm(direction){
+  if(!viewer.open||el('deletePrompt').open)return
+  const items=orderedFilms(),i=items.findIndex(f=>f.id===current.id)
+  if(i>=0&&items[i+direction]){
+    const focused=document.activeElement
+    show(items[i+direction],true)
+    if(focused===el('prevFilm')&&focused.disabled)el('nextFilm').focus({preventScroll:true})
+    if(focused===el('nextFilm')&&focused.disabled)el('prevFilm').focus({preventScroll:true})
+  }
+}
+el('prevFilm').onclick=()=>stepFilm(-1)
+el('nextFilm').onclick=()=>stepFilm(1)
+el('autoNext').onclick=event=>{
+  const button=event.currentTarget
+  const enabled=button.getAttribute('aria-checked')!=='true'
+  button.setAttribute('aria-checked',String(enabled))
+  toast(enabled?'已开启连播，播完最后一条停止':'已关闭连播')
+}
+viewer.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+    event.target.matches('video,select,input,textarea')||document.fullscreenElement)return
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+    event.preventDefault()
+    if(!event.repeat)stepFilm(event.key==='ArrowLeft'?-1:1)
+  }
+})
+function outside(event){
+  const r=viewer.getBoundingClientRect()
+  return event.target===viewer&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)
+}
+let pressedOutside=false
+viewer.onpointerdown=e=>{pressedOutside=outside(e)}
+viewer.onclick=e=>{
+  if(pressedOutside&&outside(e))viewer.close()
+  pressedOutside=false
+}
+if(!gameMode)window.addEventListener('popstate',()=>{
+  const id=new URLSearchParams(location.search).get('v')
+  const movie=id&&data.films.find(f=>f.id===id)
+  if(el('deletePrompt').open)el('deletePrompt').close()
+  if(movie)show(movie,false)
+  else if(viewer.open)viewer.close()
+  else if(id)history.replaceState({},'',base)
+})
 function show(f,play){
+  const entering=!viewer.open
   current=f
-  history.replaceState({},'', '?v='+encodeURIComponent(f.id))
+  const url='?v='+encodeURIComponent(f.id)
+  if(entering&&play)history.pushState({galleryPlayer:true},'',url)
+  else history.replaceState(history.state,'',url)
   el('filmTitle').textContent=f.name
   document.title=f.name+' · Lh和Lyy的影像馆'
   el('save').href=f.url||f.id+'.mp4'
   el('save').download=f.name+'.'+f.ext
   el('openVideo').href=f.lite||f.url||f.id+'.mp4'
-  el('viewer').showModal()
+  const quality=el('quality')
+  quality.replaceChildren(new Option('原画质','original'))
+  if(f.smooth)quality.add(new Option('720p 流畅','smooth'))
+  if(f.lite)quality.add(new Option('480p 省流','lite'))
+  if(f.id==='pro')quality.add(new Option('兼容播放','compat'))
+  quality.disabled=quality.length===1
+  updateTransport()
+  if(entering){
+    el('autoNext').setAttribute('aria-checked','false')
+    viewer.showModal()
+  }
   setVideo(preferred(f),play,0)
 }
 function clearWait(){
@@ -531,12 +650,11 @@ function advise(message){
   noticeShown=true
   el('playMessage').textContent=message
   el('unsupported').hidden=false
-  el('smooth').classList.toggle('primary',mode==='original'||mode==='compat')
 }
 function offerHelp(){
   if(mode==='lite'&&!activeBlob){recoverLite();return}
   if(useLite())return
-  if(mode!=='lite'&&current.smooth)advise('加载较慢，试试下方的「流畅播放」。')
+  if(mode!=='lite'&&current.smooth)advise('加载较慢，可在下方切换到 480p 省流版。')
   else advise('加载较慢，请检查网络或点重试。')
 }
 function watchDelay(){
@@ -556,11 +674,7 @@ function setVideo(next,play,position,file){
   resumeAt=position
   mode=next
   el('unsupported').hidden=true
-  el('smooth').hidden=!current.smooth
-  el('smooth').classList.remove('primary')
-  el('smooth').textContent=mode==='smooth'||mode==='lite'?'切回原片':'流畅播放'
-  el('switchMode').hidden=current.id!=='pro'
-  el('switchMode').textContent=mode==='compat'?'切回原片':'兼容播放'
+  el('quality').value=mode
   el('info').textContent=mode==='lite'?'省流版 · 480p':mode==='smooth'?'流畅版 · 720p':mode==='compat'?'兼容版 · 1664 × 1248 · H.264':'原片 · '+desc(current)
   if(current.url)player.removeAttribute('poster')
   else player.poster=current.poster
@@ -580,14 +694,13 @@ function changeVideo(next){
   const time=player.ended?0:resumeAt||player.currentTime||0
   setVideo(next,true,time)
 }
-el('smooth').onclick=()=>changeVideo(mode==='smooth'||mode==='lite'?'original':'smooth')
-el('switchMode').onclick=()=>changeVideo(mode==='compat'?'original':'compat')
+el('quality').onchange=event=>changeVideo(event.target.value)
 el('retryPlay').onclick=()=>changeVideo(mode)
 function playbackError(){
   if(!player.hasAttribute('src')||el('deletePrompt').open)return
   if(mode==='lite'&&!activeBlob){recoverLite();return}
   if(useLite())return
-  if(current.smooth&&mode!=='lite')advise('当前版本无法播放，请尝试「流畅播放」。')
+  if(current.smooth&&mode!=='lite')advise('当前版本无法播放，请在下方切换画质。')
   else advise('无法播放，请重试或下载原片。')
 }
 player.onplay=watchDelay
@@ -605,7 +718,11 @@ player.onplaying=()=>{
   else if(!noticeShown||mode==='smooth'||mode==='lite')el('unsupported').hidden=true
 }
 player.onpause=clearWait
-player.onended=()=>{clearWait();el('unsupported').hidden=true}
+player.onended=()=>{
+  clearWait()
+  el('unsupported').hidden=true
+  if(player.ended&&el('autoNext').getAttribute('aria-checked')==='true')stepFilm(1)
+}
 player.onerror=playbackError
 player.onloadedmetadata=()=>{
   if(!player.videoWidth){playbackError();return}
@@ -614,12 +731,15 @@ player.onloadedmetadata=()=>{
     resumeAt=0
   }
 }
-el('viewer').onclose=()=>{
+viewer.onclose=()=>{
+  if(viewer.open)return
   revision++
   clearWait()
   player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load()
   freeBlob()
-  history.replaceState({},'',base);document.title='Lh和Lyy的影像馆'
+  document.title='Lh和Lyy的影像馆'
+  if(history.state?.galleryPlayer)history.back()
+  else if(new URLSearchParams(location.search).has('v'))history.replaceState({},'',base)
 }
 const promptDelete=el('deletePrompt')
 function askDelete(film){
@@ -710,8 +830,8 @@ const previews=new IntersectionObserver(entries=>{
 })
 function render(){
   previews.disconnect()
-  const films=[...data.films]
-  if(el('sort').selectedIndex)films.reverse()
+  const films=orderedFilms()
+  if(viewer.open)updateTransport()
   el('grid').replaceChildren()
   el('sort').hidden=films.length<2
   el('empty').hidden=films.length>0
@@ -746,10 +866,18 @@ function render(){
       q('img').src=f.poster
       q('span').textContent=time(f.duration)
     }
-    q('.title').textContent=f.name
+    const title=document.createElement('a')
+    title.textContent=f.name
+    title.href=base+'?v='+encodeURIComponent(f.id)
+    title.onclick=event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+      event.preventDefault()
+      show(f,true)
+    }
+    q('.title').append(title)
     q('.meta').textContent=desc(f).replace(' × ','×')
     q('.screen').onclick=()=>show(f,true)
-    q('.mini').onclick=()=>copy(base+'?v='+encodeURIComponent(f.id))
+    q('.mini').onclick=()=>copy(title.href)
     const remove=document.createElement('button')
     remove.className='mini removeFilm'
     remove.textContent='删除'
