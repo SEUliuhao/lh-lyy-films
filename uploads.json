@@ -7,7 +7,7 @@ layout: null
   {%- assign ext = file.extname | downcase -%}
   {%- if ext == '.mp4' or ext == '.m4v' or ext == '.mov' or ext == '.webm' -%}
     {%- unless first -%},{%- endunless -%}
-    {"path":{{ file.path | jsonify }},"time":{{ file.modified_time | date: "%s" | jsonify }}}
+    {"revision":"{{ site.github.build_revision }}","path":{{ file.path | jsonify }},"time":{{ file.modified_time | date: "%s" | jsonify }}}
     {%- assign first = false -%}
   {%- endif -%}
 {%- endfor -%}

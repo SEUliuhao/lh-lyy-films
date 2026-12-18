@@ -181,6 +181,17 @@ header .actions{margin-left:auto}
   .gameItem .row>*{font-size:.83rem;padding:0 9px}
 }
 .gaming :is(.hero,main,header .actions>*:not(#theme),footer span:last-child){display:none}
+.removeFilm,#remove{color:#ffad99}
+[data-theme=light] :is(.removeFilm,#remove){color:#aa2924}
+.card .title{margin-right:auto}
+.card .bar{gap:6px}
+.card .removeFilm{font-size:.83rem;min-width:42px}
+#deletePrompt p{overflow-wrap:anywhere}
+#deletePrompt .row{justify-content:flex-end;flex-wrap:wrap}
+#confirmDelete{background:#ba312b;color:white;border-color:transparent}
+#confirmDelete:hover{background:#a82822}
+#deleteError{color:#ffad99}
+[data-theme=light] #deleteError{color:#aa2924}
 #githubUpload,#refreshFilms{width:100%;margin-top:8px}
 .screen video{width:100%;height:100%;object-fit:cover;display:block}
 #loadError{color:var(--muted);font-size:.92rem}
@@ -193,7 +204,7 @@ header .actions{margin-left:auto}
 @media(max-width:520px){
   #viewer .row{width:100%}
   #viewer .row>*{flex:1;white-space:nowrap;font-size:.84rem;padding:0 7px}
-  #viewer .row:has(#switchMode:not([hidden]))>*{flex-basis:45%}
+  #viewer .row:has(#smooth:not([hidden]))>*{flex-basis:42%}
   #viewer .meta{font-size:.8rem}
 }
 </style></head><body>
@@ -277,7 +288,14 @@ header .actions{margin-left:auto}
 <dialog id="viewer"><div class="bar"><h2 id="filmTitle"></h2><button class="mini" aria-label="关闭" data-close><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <video id="player" playsinline controls preload="metadata"></video>
 <div id="unsupported" hidden role="status"><span id="playMessage"></span><a class="btn" id="openVideo" target="_blank" rel="noopener">直接播放</a><button id="retryPlay">重试</button></div>
-<div class="bar"><div class="meta" id="info"></div><div class="row"><button id="smooth" hidden>流畅播放</button><button id="switchMode" hidden>兼容播放</button><a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></div></dialog>
+<div class="bar"><div class="meta" id="info"></div><div class="row"><button id="smooth" hidden>流畅播放</button><button id="switchMode" hidden>兼容播放</button><button id="remove">删除</button><a class="btn" id="save" download>下载原片</a><button class="primary" id="copy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.6.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>复制链接</button></div></div></dialog>
+<dialog id="deletePrompt" aria-labelledby="deleteHeading" aria-describedby="deleteWarning">
+  <h2 id="deleteHeading">确认删除这部作品？</h2>
+  <p id="deleteWarning">《<strong id="deleteTitle"></strong>》将从所有人的影像馆中移除，原片和播放副本也会删除。请先保存需要的原片。</p>
+  <p class="muted" id="deleteDetail">任何访客都能删除。确认后先从列表移除，后台定时清理文件。GitHub 历史记录仍会保留。</p>
+  <p role="alert" id="deleteError" hidden></p>
+  <div class="row"><button autofocus id="cancelDelete" data-close>取消</button><button id="confirmDelete">确认删除</button></div>
+</dialog>
 <div id="notice" role="status" hidden></div>
 <script>
 const el=id=>document.getElementById(id)
@@ -435,7 +453,7 @@ el('smooth').onclick=()=>changeVideo(mode==='smooth'||mode==='lite'?'original':'
 el('switchMode').onclick=()=>changeVideo(mode==='compat'?'original':'compat')
 el('retryPlay').onclick=()=>changeVideo(mode)
 function playbackError(){
-  if(!player.hasAttribute('src'))return
+  if(!player.hasAttribute('src')||el('deletePrompt').open)return
   if(mode==='lite'&&!activeBlob){recoverLite();return}
   if(useLite())return
   if(current.smooth&&mode!=='lite')advise('当前版本无法播放，请尝试「流畅播放」。')
@@ -471,6 +489,85 @@ el('viewer').onclose=()=>{
   player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load()
   freeBlob()
   history.replaceState({},'',base);document.title='Lh和Lyy的影像馆'
+}
+const promptDelete=el('deletePrompt')
+function askDelete(film){
+  if(el('viewer').open){
+    player.pause()
+    clearWait()
+    if(backup){backup.abort();backup=null;el('info').textContent='省流版 · 480p'}
+  }
+  el('deleteTitle').textContent=film.name
+  el('deleteError').hidden=true
+  el('confirmDelete').onclick=()=>confirmRemoval(film)
+  promptDelete.showModal()
+}
+el('remove').onclick=()=>askDelete(current)
+const removalQueue='https://mantledb.sh/v2/lh-lyy-films-8c3cd88135349473b1da/requests'
+let catalogRevision='',pendingVersion=0
+const confirmedHere=new Set()
+function syncCatalog(films){
+  data.films=films.filter(f=>!confirmedHere.has(f.id))
+  render()
+  if(el('viewer').open&&!data.films.some(f=>f.id===current.id)){
+    if(promptDelete.open)promptDelete.close()
+    el('viewer').close()
+    toast('这部作品已提交删除')
+  }
+}
+async function removalId(f,rev){
+  const path=f.url?decodeURIComponent(f.url):f.id+'.mp4'
+  const bytes=new TextEncoder().encode('remove-v1:'+rev+':/'+path)
+  const hash=await crypto.subtle.digest('SHA-256',bytes)
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+}
+async function queueRequest(options={}){
+  const response=await fetch(removalQueue,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(15000),...options})
+  if(!response.ok)throw Error()
+  return response.json()
+}
+async function syncRemovals(){
+  const rev=catalogRevision,seq=++pendingVersion
+  if(!rev)return
+  try{
+    const list=await queueRequest()
+    if(list?.format!==1)return
+    const films=data.films.slice()
+    const removed=await Promise.all(films.map(async f=>list[await removalId(f,rev)]===rev?f.id:null))
+    if(seq!==pendingVersion||rev!==catalogRevision)return
+    for(const id of removed)if(id)confirmedHere.add(id)
+    if(removed.some(Boolean))syncCatalog(data.films)
+  }catch{/* A queue outage must not block viewing. */}
+}
+let removing=false
+promptDelete.oncancel=e=>{if(removing)e.preventDefault()}
+async function confirmRemoval(film){
+  if(removing)return
+  removing=true
+  const ok=el('confirmDelete'),cancel=el('cancelDelete'),error=el('deleteError')
+  ok.disabled=cancel.disabled=true
+  ok.textContent='正在提交…'
+  error.hidden=true
+  try{
+    const rev=catalogRevision
+    if(!rev||!data.films.some(f=>f.id===film.id))throw Error()
+    const id=await removalId(film,rev)
+    const receipt=await queueRequest({method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({[id]:rev})})
+    const saved=await queueRequest()
+    if(!receipt?.success||saved?.format!==1||saved[id]!==rev)throw Error()
+    confirmedHere.add(film.id)
+    promptDelete.close()
+    if(el('viewer').open&&current.id===film.id)el('viewer').close()
+    syncCatalog(data.films)
+    toast('已提交删除，原片将在后台清理')
+  }catch{
+    error.textContent=catalogRevision?'未能确认删除结果，请检查网络后重试或刷新。':'作品列表尚未同步，请刷新页面后再试。'
+    error.hidden=false
+  }finally{
+    removing=false
+    ok.disabled=cancel.disabled=false
+    ok.textContent='确认删除'
+  }
 }
 const previews=new IntersectionObserver(entries=>{
   for(const item of entries){
@@ -518,6 +615,12 @@ function render(){
     q('.meta').textContent=desc(f)
     q('.screen').onclick=()=>show(f,true)
     q('.mini').onclick=()=>copy(base+'?v='+encodeURIComponent(f.id))
+    const remove=document.createElement('button')
+    remove.className='mini removeFilm'
+    remove.textContent='删除'
+    remove.setAttribute('aria-label','删除 '+f.name)
+    remove.onclick=()=>askDelete(f)
+    q('.bar').append(remove)
     el('grid').append(card)
   }
 }
@@ -671,6 +774,8 @@ if(gameMode){
       if(!response.ok)throw Error()
       const items=await response.json()
       if(run!==version)return
+      const rev=items[0]?.revision
+      catalogRevision=/^[a-f0-9]{40}$/.test(rev)?rev:''
       const added=[]
       for(const item of items){
         if(typeof item.path!=='string')continue
@@ -681,18 +786,22 @@ if(gameMode){
         added.push({id:'u-'+filename,name:match[1].replace(/^\d{14}--/,''),ext:match[2],url:'uploads/'+encodeURIComponent(filename),date:stamp?Date.UTC(+stamp[1].slice(0,4),+stamp[1].slice(4,6)-1,+stamp[1].slice(6,8),+stamp[1].slice(8,10),+stamp[1].slice(10,12),+stamp[1].slice(12,14)):Number(item.time)*1000})
       }
       added.sort((a,b)=>b.date-a.date)
-      if(added.length||data.films.length!==originals.length){
-        data.films=added.concat(originals)
-        render()
+      const paths=new Set(items.map(item=>item.path))
+      const available=catalogRevision?originals.filter(f=>paths.has('/'+f.id+'.mp4')):originals
+      if(added.length||available.length!==originals.length||data.films.length!==originals.length){
+        syncCatalog(added.concat(available))
       }
+      syncRemovals()
       if(requested&&!document.querySelector('dialog[open]')){
-        const movie=added.find(f=>f.id===requested)
+        const movie=data.films.find(f=>f.id===requested)
         if(movie)show(movie,false)
         else toast('找不到这部作品')
         requested=null
       }
     }catch{if(run===version)el('loadError').hidden=false}
   }
+  window.addEventListener('pageshow',e=>{if(e.persisted)loadNew()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&& !removing)syncRemovals()})
   el('add').onclick=()=>{requested=null;el('upload').showModal()}
   el('refreshFilms').onclick=()=>{el('upload').close();loadNew()}
   el('retryLoad').onclick=loadNew

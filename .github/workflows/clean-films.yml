@@ -1,0 +1,49 @@
+name: Process confirmed film removals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: film-removals
+  cancel-in-progress: false
+jobs:
+  clean:
+    if: github.repository == 'SEUliuhao/lh-lyy-films' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /index.html
+      - name: Validate the queue and remove only matching videos
+        shell: bash
+        run: |
+          url=$(sed -n "s/^const removalQueue='\\(https:\/\/mantledb.sh\/v2\/[a-z0-9-]*\/requests\\)'$/\\1/p" index.html)
+          test -n "$url"
+          curl --fail --silent --show-error --max-time 25 --max-filesize 131072 --retry 2 "$url" -o "$RUNNER_TEMP/requests.json"
+          python3 .github/clean_films.py < "$RUNNER_TEMP/requests.json"
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Remove confirmed gallery videos'
+            git push origin HEAD:main
+          fi
+      - name: Publish a cleanup commit, retrying a missed Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ "$(git log -1 --format=%s)" == 'Remove confirmed gallery videos' ]]; then
+            built=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status != "errored") | .commit')
+            if [[ "$built" != "$(git rev-parse HEAD)" ]]; then
+              gh api --silent -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            fi
+          fi
