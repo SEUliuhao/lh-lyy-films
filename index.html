@@ -154,6 +154,13 @@ header .actions{margin-left:auto}
 .gameItem .row{gap:8px;flex-wrap:wrap}
 .gameItem .row>*{padding:0 12px}
 .gameItem .discard{color:var(--muted);margin-left:auto;background:none;border:0;padding:0 5px}
+.gameItem .cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:14px}
+#playRoom{padding:0;border:0;border-radius:0;width:100%;max-width:none;height:100dvh;max-height:none}
+#playRoom[open]{display:flex;flex-direction:column}
+#playRoom .bar{padding:6px 12px;gap:8px}
+#playRoom h2{font-size:1rem;margin-right:auto}
+#playRoom a{font-size:.86rem}
+#playRoom iframe{flex:1;min-height:0;width:100%;border:0;background:#112272}
 @media(max-width:810px){
   header{height:auto;padding-block:12px 9px;flex-wrap:wrap;gap:8px}
   #gameTab{order:3;margin:0;font-size:.89rem;padding:6px 10px;min-height:36px}
@@ -212,7 +219,7 @@ header .actions{margin-left:auto}
     <div class="arcade-copy">
       <div class="kicker">GAME LIBRARY</div>
       <h1>LH&amp;LYY的游戏库</h1>
-      <p id="gameIntro">收藏 Combos 游戏，和朋友一起玩。</p>
+      <p id="gameIntro">自己做的小游戏，和你一起玩。</p>
       <div class="row">
         <button class="primary" id="addGame">＋ 添加游戏</button>
         <button id="shareGames">分享游戏库</button>
@@ -242,16 +249,19 @@ header .actions{margin-left:auto}
     </svg>
   </div>
   <div class="bar game-heading"><div class="row"><h2 id="libraryTitle">全部游戏</h2><span id="gameCount">0</span></div><a hidden id="mine" href="?games=1">我的游戏库</a></div>
-  <p class="muted" id="libraryNote">添加的游戏保存在此浏览器。分享游戏库时，链接会包含当前清单。</p>
+  <p class="muted" id="libraryNote">《星光信箱》可直接在线玩。新添加的游戏保存在本机，可通过「分享游戏库」发给朋友。</p>
   <div id="gameGrid"></div>
-  <div id="noGames"><strong>还没有游戏</strong><p class="muted">点击「添加游戏」，粘贴 Combos 发布后的分享链接。</p></div>
+  <div id="noGames"><strong>还没有游戏</strong><p class="muted">点击「添加游戏」，粘贴游戏网址。</p></div>
 </section>
+<dialog id="playRoom" aria-labelledby="playTitle">
+  <div class="bar"><h2 id="playTitle">星光信箱</h2><a href="starlight/" target="_blank" rel="noopener noreferrer">新窗口打开 ↗</a><button class="mini" data-close aria-label="退出游戏">✕</button></div>
+</dialog>
 <dialog id="gameDialog" aria-labelledby="gameFormTitle">
   <div class="bar"><h2 id="gameFormTitle">添加游戏</h2><button class="mini" data-close aria-label="关闭">✕</button></div>
   <form id="gameForm">
     <label>游戏名称<input required maxlength="50" id="gameName" placeholder="输入游戏名称"></label>
-    <label>Combos 分享链接<input required id="gameUrl" type="url" maxlength="1024" placeholder="https://share.combos.game/p/…" autocomplete="off"></label>
-    <p class="muted">在 Combos 发布游戏后复制分享链接。游戏将从新标签页打开。</p>
+    <label>游戏网址<input required id="gameUrl" type="url" maxlength="1024" placeholder="https://seuliuhao.github.io/…" autocomplete="off"></label>
+    <p class="muted">粘贴发布在 seuliuhao.github.io 的公开游戏网址。收藏的游戏在新标签页打开。</p>
     <p id="gameError" role="alert" hidden></p>
     <button class="primary" type="submit">保存到游戏库</button>
   </form>
@@ -515,17 +525,33 @@ el('sort').onchange=render
 function initLibrary(){
   const key='lh-lyy-films.games.v1'
   const shared=location.hash.startsWith('#list=')
-  const domains=['combos.game','combos.fun','combos.converge.ai']
+  const room=el('playRoom')
+  const star={name:el('playTitle').textContent,link:room.querySelector('a').href}
+  function playStar(event){
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+    event.preventDefault()
+    const frame=document.createElement('iframe')
+    frame.title=star.name
+    frame.allowFullscreen=true
+    frame.src=star.link
+    room.append(frame)
+    room.showModal()
+    frame.focus()
+  }
+  room.onclose=()=>room.querySelector('iframe')?.remove()
+  // Keep old saved games and shared lists readable.
+  const legacyDomains=['combos.game','combos.fun','combos.converge.ai']
   function validate(item){
     if(!item||typeof item.name!=='string'||typeof item.link!=='string')throw Error('游戏信息不完整')
     const name=item.name.trim(),raw=item.link.trim()
     if(!name||name.length>50)throw Error('请填写 1 至 50 个字的游戏名称')
-    const fail='请粘贴 Combos 发布后的 HTTPS 分享链接'
+    const fail='请粘贴 seuliuhao.github.io 上的 HTTPS 游戏网址'
     let url
     try{url=new URL(raw)}catch{throw Error(fail)}
-    if(!domains.some(host=>url.hostname===host||url.hostname==='share.'+host||url.hostname==='www.'+host)||
-      url.protocol!=='https:'||url.username||url.password||url.port||url.href.length>1024||
-      !/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:p|play|game|games|post|share|canvas|s)\/[a-z0-9_-]+\/?$/i.test(url.pathname))throw Error(fail)
+    if(url.protocol!=='https:'||url.username||url.password||url.port||url.href.length>1024)throw Error(fail)
+    const legacy=legacyDomains.some(host=>url.hostname===host||url.hostname==='share.'+host||url.hostname==='www.'+host)&&
+      /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:p|play|game|games|post|share|canvas|s)\/[a-z0-9_-]+\/?$/i.test(url.pathname)
+    if(!legacy&&(url.hostname!=='seuliuhao.github.io'||url.pathname==='/'))throw Error(fail)
     if([...url.searchParams.keys()].some(k=>/token|secret|password|auth/i.test(k)))throw Error('请使用不含登录凭据的公开分享链接')
     return {name,link:url.href}
   }
@@ -533,7 +559,7 @@ function initLibrary(){
     if(raw.length>50000)throw Error('清单过长')
     const parsed=JSON.parse(raw)
     if(!Array.isArray(parsed))throw Error('无效清单')
-    return parsed.map(validate)
+    return parsed.map(item=>shared&&item?.id==='starlight'?star:validate(item))
   }
   let games=[],readable=true
   try{
@@ -545,7 +571,7 @@ function initLibrary(){
   el('mine').hidden=!shared
   el('addGame').hidden=shared
   if(shared){
-    el('gameIntro').textContent='朋友分享的游戏清单，点击游戏即可前往 Combos。'
+    el('gameIntro').textContent='朋友分享的游戏清单，点击「开始游戏」即可游玩。'
     el('libraryTitle').textContent='分享的游戏'
     note.textContent='这是分享时的清单，不会覆盖你在此浏览器保存的游戏。'
   }
@@ -560,12 +586,14 @@ function initLibrary(){
     games=next
     renderGames()
   }
+  function library(){return shared?games:[star,...games]}
   function renderGames(){
-    el('gameCount').textContent=games.length
+    const items=library()
+    el('gameCount').textContent=items.length
     el('gameGrid').replaceChildren()
-    el('noGames').hidden=!!games.length||shared||!readable
-    el('shareGames').disabled=!games.length
-    for(const item of games){
+    el('noGames').hidden=!!items.length||shared||!readable
+    el('shareGames').disabled=!items.length
+    for(const item of items){
       const card=document.createElement('article')
       card.className='gameItem'
       card.innerHTML='<h3></h3><p class="muted"></p><div class="row"><a class="btn primary" target="_blank" rel="noopener noreferrer">开始游戏</a><button>复制链接</button></div>'
@@ -573,12 +601,21 @@ function initLibrary(){
       card.querySelector('p').textContent=new URL(item.link).hostname+' · 新标签页打开'
       card.querySelector('a').href=item.link
       card.querySelector('button').onclick=()=>copy(item.link)
-      if(!shared){
+      if(item===star){
+        const cover=document.createElement('img')
+        cover.className='cover'
+        cover.alt=''
+        cover.src='starlight/sky.webp'
+        cover.onerror=()=>cover.remove()
+        card.prepend(cover)
+        card.querySelector('p').textContent='接住星星，收集回忆明信片。'
+        card.querySelector('a').onclick=playStar
+      }else if(!shared){
         const remove=document.createElement('button')
         remove.className='discard'
         remove.textContent='移除'
         remove.onclick=()=>{
-          if(!confirm('从本机游戏库移除《'+item.name+'》？Combos 原作会保留。'))return
+          if(!confirm('从本机游戏库移除《'+item.name+'》？原游戏会保留。'))return
           try{save(games.filter(g=>g!==item))}catch{toast('移除失败，请检查浏览器存储设置')}
         }
         card.querySelector('.row').append(remove)
@@ -597,7 +634,8 @@ function initLibrary(){
     event.preventDefault()
     try{
       const item=validate({name:el('gameName').value,link:el('gameUrl').value})
-      if(games.some(g=>g.link===item.link))throw Error('这个链接已经在游戏库里了')
+      if(/^\/(?:evening-postcards|lh-lyy-films\/starlight)(?:\/(?:index\.html)?)?$/.test(new URL(item.link).pathname)||
+        games.some(g=>g.link===item.link))throw Error('这个链接已经在游戏库里了')
       save([item,...games])
       el('gameDialog').close()
       toast('已添加到本机游戏库')
@@ -606,7 +644,10 @@ function initLibrary(){
       el('gameError').hidden=false
     }
   }
-  el('shareGames').onclick=()=>copy(base+'?games=1#list='+encodeURIComponent(JSON.stringify(games)))
+  el('shareGames').onclick=()=>{
+    const list=library().map(item=>item===star?{id:'starlight'}:item)
+    copy(base+'?games=1#list='+encodeURIComponent(JSON.stringify(list)))
+  }
   if(!shared)window.addEventListener('storage',event=>{
     if(event.key!==key&&event.key!==null)return
     try{games=parseList(event.newValue||'[]');renderGames()}catch{}
